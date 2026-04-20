@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autoebaluazioa — STEAM: Pitagoras</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F8F0F6;
+    --surface: #FFFFFF;
+    --border: #EDD5E8;
+    --text: #2A1040;
+    --muted: #8A6A8A;
+    --accent: #C0387A;
+    --accent-light: #F9C6E0;
+    --s: #1A4FA0;
+    --s-bg: #DCE8FA;
+    --t: #1A6BA0;
+    --t-bg: #D2E8F5;
+    --e: #8A1A70;
+    --e-bg: #F5D2EC;
+    --a: #C0387A;
+    --a-bg: #FAD6EA;
+    --m: #2A1A8A;
+    --m-bg: #E2D8F8;
+    --eq: #1A5A9A;
+    --eq-bg: #D2E4F5;
+    --ref: #8A2A7A;
+    --ref-bg: #F5D2F0;
+    --steam: #A0186A;
+    --steam-bg: #FAD2E8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 4rem;
+  }
+  header {
+    background: linear-gradient(135deg, #2A1040 0%, #7B1FA2 50%, #1565C0 100%);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    right: 60px; bottom: -60px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+  .header-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(22px, 5vw, 34px);
+    font-weight: 400;
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+  .header-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    max-width: 480px;
+    line-height: 1.6;
+  }
+  .name-section {
+    background: var(--surface);
+    margin: 1.5rem 1.5rem 0;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media(max-width:520px){ .name-section { grid-template-columns: 1fr; } }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .scale-legend {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 1.25rem 1.5rem 0;
+    align-items: center;
+  }
+  .scale-legend span { font-size: 12px; color: var(--muted); }
+  .scale-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .criteria-list {
+    margin: 1rem 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .card-top {
+    padding: 1rem 1.25rem 0.75rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--border);
+    line-height: 1;
+    min-width: 28px;
+    margin-top: 2px;
+  }
+  .card-content { flex: 1; }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 5px;
+  }
+  .criterion-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .score-row {
+    display: flex;
+    gap: 6px;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--bg);
+  }
+  .score-btn {
+    flex: 1;
+    padding: 7px 4px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    color: var(--muted);
+  }
+  .score-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .score-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .score-label { font-size: 9px; display: block; font-weight: 400; margin-top: 1px; opacity: 0.8; }
+  .reflection-area {
+    padding: 0 1.25rem 1rem;
+    border-top: 1px solid var(--bg);
+  }
+  .reflection-area label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 5px;
+  }
+  .reflection-area textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    resize: vertical;
+    min-height: 64px;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+  .reflection-area textarea:focus { border-color: var(--accent); }
+  .reflection-area textarea::placeholder { color: var(--muted); opacity: 0.6; }
+  .total-card {
+    background: linear-gradient(135deg, #2A1040 0%, #7B1FA2 50%, #1565C0 100%);
+    margin: 1.25rem 1.5rem 0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .total-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 2px;
+  }
+  .total-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    color: #fff;
+    line-height: 1;
+  }
+  .total-max {
+    font-size: 16px;
+    color: rgba(255,255,255,0.35);
+    margin-left: 4px;
+  }
+  .progress-bar {
+    flex: 1;
+    min-width: 120px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent-light);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .print-btn {
+    display: block;
+    margin: 1.25rem 1.5rem 0;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    width: calc(100% - 3rem);
+  }
+  .print-btn:hover { border-color: var(--accent); color: var(--accent); }
+  @media print {
+    body { background: white; padding: 0; }
+    header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .print-btn { display: none; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">STEAM Proiektua · Matematika</div>
+  <h1>Autoebaluazioa<br>Pitagorasen Teorema</h1>
+  <p class="header-sub">Irizpide bakoitza ebaluatu eta zure hausnarketak idatzi beheko espazioan.</p>
+</header>
+
+<div class="name-section">
+  <div class="field">
+    <label>Izena eta abizenak</label>
+    <input type="text" placeholder="Zure izena idatzi…">
+  </div>
+  <div class="field">
+    <label>Data</label>
+    <input type="date">
+  </div>
+</div>
+
+<div class="scale-legend">
+  <span>Eskala:</span>
+  <span class="scale-pill">1 — Hobetu behar</span>
+  <span class="scale-pill">2 — Prozesuan</span>
+  <span class="scale-pill">3 — Lortuta</span>
+  <span class="scale-pill">4 — Bikaina</span>
+</div>
+
+<div class="criteria-list" id="criteria-list"></div>
+
+<div class="total-card">
+  <div>
+    <div class="total-label">Puntuazio totala</div>
+    <div>
+      <span class="total-num" id="total-num">0</span>
+      <span class="total-max">/ 40</span>
+    </div>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+  <div style="font-size:13px;color:rgba(255,255,255,0.4);text-align:right;">
+    <span id="answered">0</span>/10 irizpide
+  </div>
+</div>
+
+<button class="print-btn" onclick="window.print()">Inprimatu edo PDF gisa gorde ↓</button>
+
+<script>
+const criteria = [
+  {
+    tag: 'Science', tagStyle: '--s', tagBg: '--s-bg',
+    text: 'Dronaren arazoa ulertu eta aukeratutako kasuko datuen inguruko hipotesi arrazoitua planteatu dut.',
+    placeholder: 'Nola planteatu duzu hipotesia? Zer zailtasun izan duzu?'
+  },
+  {
+    tag: 'Technology', tagStyle: '--t', tagBg: '--t-bg',
+    text: 'Datuak ordenatuta eta osotasunean erregistratu ditut datuen taulan (teknologoaren rola).',
+    placeholder: 'Erregistroa egitean zer ikasi duzu? Zer hobetuko zenuke?'
+  },
+  {
+    tag: 'Engineering', tagStyle: '--e', tagBg: '--e-bg',
+    text: 'Aukeratutako datu optimoekin triangelua eskalan ondo marraztu dut.',
+    placeholder: 'Eskala egitea erraza edo zaila egin zaizu? Zergatik?'
+  },
+  {
+    tag: 'Arts', tagStyle: '--a', tagBg: '--a-bg',
+    text: 'Nire triangeluaren irudikapen bisuala argia, zaindua eta ulergarria da.',
+    placeholder: 'Zer elementu erabili dituzu zure marrazkia argiago egiteko?'
+  },
+  {
+    tag: 'Maths', tagStyle: '--m', tagBg: '--m-bg',
+    text: 'Pitagorasen teorema zuzen aplikatu dut hipotenusa kalkulatzeko.',
+    placeholder: 'Kalkuluak nola egin dituzu? Akatsik egin al duzu? Zer ikasi duzu?'
+  },
+  {
+    tag: 'Talde lana', tagStyle: '--eq', tagBg: '--eq-bg',
+    text: 'Nire rola taldean aktiboki eta arduraz bete dut.',
+    placeholder: 'Zer ekarpen egin diozu taldeari? Zer hobetu dezakezu?'
+  },
+  {
+    tag: 'Jarrera', tagStyle: '--a', tagBg: '--a-bg',
+    text: 'Nire taldekideen ideiak entzun eta errespetatu ditut jarduera osoan.',
+    placeholder: 'Iritzi desberdinak egon al dira taldean? Nola kudeatu dituzue?'
+  },
+  {
+    tag: 'Arrazonamendua', tagStyle: '--s', tagBg: '--s-bg',
+    text: 'Zergatik aukeratu ditugun datu batzuk eta ez besteak ulertu dut (hipotesiaren justifikazioa).',
+    placeholder: 'Zein argudio erabili dituzue A, B edo C kasua aukeratzeko?'
+  },
+  {
+    tag: 'STEAM', tagStyle: '--steam', tagBg: '--steam-bg',
+    text: 'Jardueraren zati desberdinak (zientzia, artea, matematika…) arazo errealarekin lotu ditut.',
+    placeholder: 'Nola lotzen dira STEAM arloak elkarrekin proiektu honetan?'
+  },
+  {
+    tag: 'Hausnarketa', tagStyle: '--ref', tagBg: '--ref-bg',
+    text: 'Identifikatzen dut zer hobeto egingo nukeen hurrengo aldian eta zergatik.',
+    placeholder: 'Zer aldatuko zenuke? Zer errepikatuko zenuke? Zergatik?'
+  }
+];
+
+const scores = {};
+const list = document.getElementById('criteria-list');
+
+criteria.forEach((c, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-top">
+      <div class="num">${String(i+1).padStart(2,'0')}</div>
+      <div class="card-content">
+        <span class="tag" style="background:var(${c.tagBg});color:var(${c.tagStyle})">${c.tag}</span>
+        <p class="criterion-text">${c.text}</p>
+      </div>
+    </div>
+    <div class="score-row">
+      ${[1,2,3,4].map(v => `
+        <button class="score-btn" data-row="${i}" data-val="${v}">
+          ${v}
+          <span class="score-label">${['Hobetu behar','Prozesuan','Lortuta','Bikaina'][v-1]}</span>
+        </button>`).join('')}
+    </div>
+    <div class="reflection-area">
+      <label>Nire hausnarketa</label>
+      <textarea placeholder="${c.placeholder}"></textarea>
+    </div>
+  `;
+  list.appendChild(card);
+});
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.score-btn');
+  if (!btn) return;
+  const row = btn.dataset.row;
+  const val = parseInt(btn.dataset.val);
+  document.querySelectorAll(`.score-btn[data-row="${row}"]`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  scores[row] = val;
+  const total = Object.values(scores).reduce((a,b)=>a+b,0);
+  const count = Object.keys(scores).length;
+  document.getElementById('total-num').textContent = total;
+  document.getElementById('answered').textContent = count;
+  document.getElementById('progress-fill').style.width = Math.round((total/40)*100) + '%';
+});
+</script>
+</body>
+</html>
